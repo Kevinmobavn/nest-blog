@@ -1,0 +1,139 @@
+@baseUrl = http://localhost:3000
+
+### ===============================
+### 1. AUTHENTICATION
+### ===============================
+
+### Register User
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "user1@gmail.com",
+  "password": "password123",
+  "name": "Normal User"
+}
+
+### Login User
+# @name loginUser
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "tom@gmail.com",
+  "password": "123456"
+}
+
+### Register Admin
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "van@gmail.com",
+  "password": "123456",
+  "name": "Van"
+}
+
+### ⚠️ IMPORTANT: MANUALLY CHANGE ROLE TO 'ADMIN' IN DATABASE FOR THIS USER
+### Login Admin
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "van@gmail.com",
+  "password": "123456"
+}
+
+### ===============================
+### 2. PROFILES
+### ===============================
+
+### Get my profile
+GET {{baseUrl}}/profiles/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjYsImVtYWlsIjoidmFuQGdtYWlsLmNvbSIsInJvbGUiOiJVU0VSIiwiaWF0IjoxNzc0MDk0NDY1LCJleHAiOjE3NzQwOTgwNjV9.-W9wm_r4hzVdoD3kRunbIqJU4MODvVt0VETzlPDqix8"
+
+### Update my profile
+PATCH {{baseUrl}}/profiles
+Authorization: Bearer {{loginUser.response.body.access_token}}
+Content-Type: application/json
+
+{
+  "bio": "Backend Developer using NestJS",
+  "avatar": "https://avatar-url.com/img.png",
+  "website": "https://myblog.com"
+}
+
+### ===============================
+### 3. CATEGORIES (ADMIN)
+### ===============================
+
+### Create category
+# @name createCategory
+POST {{baseUrl}}/category
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+Content-Type: application/json
+
+{
+  "name": "Programming",
+  "slug": "programming"
+}
+
+### Get all categories
+GET {{baseUrl}}/category
+
+### ===============================
+### 4. POSTS
+### ===============================
+
+### Create post
+# @name createPost
+POST {{baseUrl}}/posts
+Authorization: Bearer {{loginUser.response.body.access_token}}
+Content-Type: application/json
+
+{
+  "title": "My First NestJS Post",
+  "slug": "my-first-nestjs-post",
+  "content": "This is content describing how to use NestJS.",
+  "published": true,
+  "categoryId": {{createCategory.response.body.id}}
+}
+
+### Get all posts
+GET {{baseUrl}}/posts
+
+### Get post by ID
+GET {{baseUrl}}/posts/{{createPost.response.body.id}}
+
+### Update post
+PATCH {{baseUrl}}/posts/{{createPost.response.body.id}}
+Authorization: Bearer {{loginUser.response.body.access_token}}
+Content-Type: application/json
+
+{
+  "title": "Updated Title",
+  "content": "Updated content info."
+}
+
+### Delete post
+DELETE {{baseUrl}}/posts/{{createPost.response.body.id}}
+Authorization: Bearer {{loginUser.response.body.access_token}}
+
+### ===============================
+### 5. POST TAGS
+### ===============================
+
+### Add tag to post
+POST {{baseUrl}}/posts/{{createPost.response.body.id}}/tags
+Authorization: Bearer {{loginUser.response.body.access_token}}
+Content-Type: application/json
+
+{
+  "name": "NestJS"
+}
+
+### Remove tag from post
+# Note: You may need to replace '1' with the actual tagId if your system uses IDs for removal
+DELETE {{baseUrl}}/posts/{{createPost.response.body.id}}/tags/1
+Authorization: Bearer {{loginUser.response.body.access_token}}
